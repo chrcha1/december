@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fdfcf7">
+<title>december</title>
+<style>
+  :root {
+    --paper: #fdfcf7;
+    --line: #5f7fae;
+    --ink: #0b2a6b;
+    --text: #111;
+    --faint: #8a8a8a;
+    --today: #ffe066;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); }
+  body {
+    font-family: "Courier New", Courier, monospace;
+    color: var(--text);
+    padding: 16px 12px 48px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  main { max-width: 520px; margin: 0 auto; }
+  h1 {
+    font-size: 20px;
+    font-weight: bold;
+    margin: 0 0 12px;
+    letter-spacing: 1px;
+  }
+
+  /* scoreboard */
+  .stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+  .bar {
+    height: 22px;
+    border: 2px solid var(--ink);
+    margin-bottom: 4px;
+  }
+  .bar div {
+    height: 100%;
+    width: 0;
+    background: repeating-linear-gradient(
+      -45deg, var(--ink) 0 4px, #3d5fa8 4px 6px);
+    transition: width .25s;
+  }
+  .barlabel {
+    font-size: 13px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  th, td {
+    border: 1.5px solid var(--line);
+    text-align: center;
+    padding: 0;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--paper);
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 1.25;
+    padding: 6px 2px;
+    vertical-align: bottom;
+    box-shadow: 0 2px 0 var(--ink);
+  }
+  thead th small { display: block; font-weight: normal; font-size: 11px; }
+  thead th svg {
+    display: block;
+    width: 26px;
+    height: 26px;
+    margin: 0 auto 3px;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .rules { font-size: 12px; line-height: 1.6; margin: 18px 0 0; padding-left: 18px; }
+  th.day { width: 68px; font-size: 12px; font-weight: bold; white-space: nowrap; }
+  tr.future th.day { color: var(--faint); font-weight: normal; }
+  tr.today th.day { background: var(--today); }
+  tr.today td, tr.today th.day {
+    border-top: 3px solid var(--text);
+    border-bottom: 3px solid var(--text);
+  }
+  tr.perfect th.day { background: var(--ink); color: var(--paper); }
+
+  td button {
+    display: block;
+    width: 100%;
+    height: 42px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 26px;
+    font-weight: bold;
+    line-height: 42px;
+    color: var(--paper);
+    cursor: pointer;
+    padding: 0;
+  }
+  td button.on { background: var(--ink); }
+  td button:disabled { cursor: default; }
+  tfoot td { font-size: 12px; font-weight: bold; padding: 8px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>success spirals: december 2026</h1>
+
+  <div class="stats">
+    <span id="streak"></span>
+    <span id="todaystat"></span>
+  </div>
+  <div class="bar"><div id="fill"></div></div>
+  <div class="barlabel">
+    <span id="boxes"></span>
+    <span id="perfect"></span>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th class="day"></th>
+        <th>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v6M12 10l-5 5M12 10l5 5M5 19c3-3 11-3 14 0M4 21h16"/></svg>
+          meditate<small>13 min</small>
+        </th>
+        <th>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v11H11l-5 5v-5H4zM8 8h8M8 11h5"/></svg>
+          speak<small>1 min</small>
+        </th>
+        <th>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-1.5-8-1v13c3-.5 6-.5 8 1 2-1.5 5-1.5 8-1V5c-3-.5-6-.5-8 1zM12 6v13"/></svg>
+          read<small>5 min</small>
+        </th>
+        <th>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h3l5 4V5L6 9zM15 9a4 4 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11"/></svg>
+          aloud<small>2 min</small>
+        </th>
+        <th>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18M9 3l2 7M15 3l-2 7M12 10v7h8"/><circle cx="12" cy="7.5" r="2"/></svg>
+          abs<small>1 min</small>
+        </th>
+      </tr>
+    </thead>
+    <tbody id="grid"></tbody>
+    <tfoot><tr id="totals"></tr></tfoot>
+  </table>
+
+  <ul class="rules">
+    <li>meditate: 13 min</li>
+    <li>speak: 1 min out loud to myself, explaining something i learned today</li>
+    <li>read: 5 min</li>
+    <li>aloud: 2 min reading out loud</li>
+    <li>abs: 1 min (ideal: 3 x 10 hanging straight leg raises)</li>
+  </ul>
+</main>
+<script>
+(function () {
+  var YEAR = 2026, MONTH = 11, DAYS = 31, HABITS = 5;
+  var KEY = "habits-dec-2026";
+  var DOW = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  var now = new Date();
+  var today = 0; // 0 = before december, 32 = after
+  if (now.getFullYear() === YEAR && now.getMonth() === MONTH) today = now.getDate();
+  else if (now > new Date(YEAR, MONTH, DAYS)) today = DAYS + 1;
+
+  var grid = document.getElementById("grid");
+  var rows = {};
+
+  function dayCount(d) {
+    var n = 0;
+    for (var h = 0; h < HABITS; h++) if (state[d + "-" + h]) n++;
+    return n;
+  }
+
+  function label(d, perfect) {
+    return (perfect ? "★ " : "") +
+      DOW[new Date(YEAR, MONTH, d).getDay()] + " " + d;
+  }
+
+  function render() {
+    var total = 0, perfectDays = 0, d, h;
+
+    for (d = 1; d <= DAYS; d++) {
+      var c = dayCount(d);
+      total += c;
+      var perfect = c === HABITS;
+      if (perfect) perfectDays++;
+      rows[d].tr.classList.toggle("perfect", perfect);
+      rows[d].th.textContent = label(d, perfect);
+    }
+
+    // streak: consecutive perfect days ending today (or yesterday if today isn't done yet)
+    var last = Math.min(today, DAYS);
+    if (last >= 1 && dayCount(last) < HABITS && last === today) last--;
+    var streak = 0;
+    for (d = last; d >= 1 && dayCount(d) === HABITS; d--) streak++;
+
+    var max = DAYS * HABITS;
+    document.getElementById("fill").style.width = (total / max * 100) + "%";
+    document.getElementById("boxes").textContent =
+      total + "/" + max + " boxes (" + Math.round(total / max * 100) + "%)";
+    document.getElementById("perfect").textContent =
+      "★ " + perfectDays + " perfect day" + (perfectDays === 1 ? "" : "s");
+    document.getElementById("streak").textContent =
+      "streak: " + streak + " day" + (streak === 1 ? "" : "s");
+    document.getElementById("todaystat").textContent =
+      (today >= 1 && today <= DAYS) ? "today: " + dayCount(today) + "/" + HABITS : "";
+
+    var html = "<td></td>";
+    for (h = 0; h < HABITS; h++) {
+      var n = 0;
+      for (d = 1; d <= DAYS; d++) if (state[d + "-" + h]) n++;
+      html += "<td>" + n + "/" + DAYS + "</td>";
+    }
+    document.getElementById("totals").innerHTML = html;
+  }
+
+  function paint(b) {
+    var on = !!state[b.dataset.id];
+    b.textContent = on ? "✕" : "";
+    b.classList.toggle("on", on);
+  }
+
+  for (var d = 1; d <= DAYS; d++) {
+    var tr = document.createElement("tr");
+    if (d === today) tr.className = "today";
+    else if (d > today) tr.className = "future";
+
+    var th = document.createElement("th");
+    th.className = "day";
+    tr.appendChild(th);
+    rows[d] = { tr: tr, th: th };
+
+    for (var h = 0; h < HABITS; h++) {
+      var td = document.createElement("td");
+      var b = document.createElement("button");
+      b.dataset.id = d + "-" + h;
+      b.setAttribute("aria-label", "day " + d + ", habit " + (h + 1));
+      if (d > today) b.disabled = true;
+      paint(b);
+      td.appendChild(b);
+      tr.appendChild(td);
+    }
+    grid.appendChild(tr);
+  }
+
+  grid.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    var id = b.dataset.id;
+    if (state[id]) delete state[id]; else state[id] = 1;
+    paint(b);
+    save();
+    render();
+  });
+
+  render();
+
+  var row = grid.querySelector("tr.today");
+  if (row && today > 6) row.scrollIntoView({ block: "center" });
+})();
+</script>
+</body>
+</html>
