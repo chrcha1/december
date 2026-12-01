@@ -20,7 +20,8 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--paper); }
   body {
-    font-family: "Courier New", Courier, monospace;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
     color: var(--text);
     padding: 16px 12px 48px;
     -webkit-tap-highlight-color: transparent;
@@ -28,7 +29,7 @@
   main { max-width: 520px; margin: 0 auto; position: relative; }
 
   .top { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
-  h1 { flex: 1; font-size: 20px; font-weight: bold; margin: 0; letter-spacing: 1px; }
+  h1 { flex: 1; font-size: 20px; font-weight: bold; margin: 0; }
   #penmode {
     font: inherit;
     font-size: 13px;
@@ -41,7 +42,7 @@
     white-space: nowrap;
   }
   body.writing #penmode { background: var(--sticky); }
-  body.writing table { outline: 3px dashed var(--tab); outline-offset: 2px; }
+  body.writing table { outline: 2px solid var(--tab); outline-offset: 2px; }
 
   /* scoreboard */
   .stats {
@@ -55,8 +56,7 @@
   .bar div {
     height: 100%;
     width: 0;
-    background: repeating-linear-gradient(
-      -45deg, var(--ink) 0 4px, #3d5fa8 4px 6px);
+    background: var(--ink);
     transition: width .25s;
   }
   .barlabel {
@@ -75,18 +75,18 @@
     top: 0;
     z-index: 3;
     background: var(--paper);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: bold;
-    line-height: 1.25;
+    line-height: 1.3;
     padding: 6px 2px;
     vertical-align: bottom;
     box-shadow: 0 2px 0 var(--ink);
   }
   thead th.habit { cursor: pointer; }
-  thead th small { display: block; font-weight: normal; font-size: 11px; }
+  thead th small { display: block; font-weight: normal; font-size: 12px; }
   thead th em {
     display: none;
-    font-size: 11px;
+    font-size: 12px;
     font-style: italic;
     font-weight: bold;
     color: var(--red);
@@ -106,7 +106,7 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  th.day { width: 68px; font-size: 12px; font-weight: bold; white-space: nowrap; }
+  th.day { width: 68px; font-size: 13px; font-weight: bold; white-space: nowrap; }
   tr.future th.day { color: var(--faint); font-weight: normal; }
   tr.today th.day { background: var(--today); }
   tr.today td, tr.today th.day {
@@ -155,51 +155,44 @@
     border-left: 17px solid transparent;
   }
 
-  tfoot td { font-size: 12px; font-weight: bold; padding: 8px 0; }
-  .rules { font-size: 12px; line-height: 1.6; margin: 18px 0 0; padding-left: 18px; }
+  tfoot td { font-size: 13px; font-weight: bold; padding: 8px 0; }
+  .rules { font-size: 14px; line-height: 1.6; margin: 18px 0 0; padding-left: 18px; }
 
   /* little popover: sticky note for box notes, index card for purposes */
   #pop {
     position: absolute;
     z-index: 5;
-    width: 240px;
+    width: 260px;
     max-width: 100%;
-    background: var(--sticky);
-    padding: 10px 12px 6px;
-    box-shadow: 2px 4px 0 rgba(0, 0, 0, .3);
-    transform: rotate(-1deg);
+    background: #fff8d6;
+    border: 1.5px solid var(--text);
+    padding: 12px 14px 8px;
   }
-  #pop.card {
-    background: #fff;
-    border: 2px solid var(--ink);
-    transform: none;
-    width: 280px;
-  }
-  #pop h2 { font-size: 13px; margin: 0 0 4px; }
-  #pop p { font-size: 12px; margin: 0 0 6px; }
+  #pop.card { background: #fff; width: 300px; }
+  #pop h2 { font-size: 15px; margin: 0 0 4px; }
+  #pop p { font-size: 14px; margin: 0 0 8px; }
   #pop p em { color: var(--red); font-weight: bold; }
   #pop textarea {
     display: block;
     width: 100%;
-    height: 78px;
+    height: 96px;
     font: inherit;
     font-size: 16px;
-    line-height: 26px;
-    color: var(--ink);
+    line-height: 1.45;
+    color: var(--text);
+    background: none;
     border: 0;
     border-radius: 0;
     padding: 0;
     resize: none;
     outline: none;
-    background: repeating-linear-gradient(
-      transparent 0 25px, rgba(11, 42, 107, .3) 25px 26px);
   }
-  #pop.card textarea { height: 130px; font-weight: bold; }
+  #pop.card textarea { height: 230px; }
   #pop button {
     display: block;
-    margin: 4px 0 0 auto;
+    margin: 6px 0 0 auto;
     font: inherit;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: bold;
     color: var(--text);
     background: none;
@@ -212,13 +205,12 @@
     position: absolute;
     z-index: 4;
     font: inherit;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: bold;
     color: var(--text);
-    background: var(--sticky);
-    border: 0;
+    background: #fff8d6;
+    border: 1.5px solid var(--text);
     padding: 5px 9px;
-    box-shadow: 1px 2px 0 rgba(0, 0, 0, .3);
     cursor: pointer;
     white-space: nowrap;
   }
@@ -296,13 +288,14 @@
   var NAMES = ["meditate", "speak", "read", "aloud", "abs"];
   var TARGETS = ["20 min", "1+ min", "30 min", "2+ min", "3 x 10 hanging straight leg raises"];
   var MINS = ["13 min", "1 min", "5 min", "2 min", "1 min"];
-  // draft purpose statements: edit them on the page, edits are saved
+  // purpose cards: identity in progress, proof from today's action, if-then plan.
+  // edit them on the page (fill in the blanks); edits are saved
   var PURPOSE = [
-    "i am becoming someone who can sit with my own mind and not flinch. calm is a skill and i train it every day.",
-    "i am becoming someone who says exactly what i mean, out loud, on the first try. clear speech is clear thinking.",
-    "i am becoming a well-read person. every day i put better ideas in my head than the ones that were there yesterday.",
-    "i am becoming someone with good language in my mouth, not just in my eyes. i know how great sentences feel to say.",
-    "i am becoming someone who keeps small promises to my body. a strong core, built one minute at a time."
+    "i'm becoming someone who can sit with my own mind.\n\nproof: every sit counts, even the restless ones.\n\nplan: when ____, i sit down and start the timer.",
+    "i'm becoming a clear speaker who says what i mean.\n\nproof: each minute out loud is a rep.\n\nplan: when ____, i explain one thing i learned today.",
+    "i'm becoming a reader.\n\nproof: pages read today, however few.\n\nplan: when ____, i open my book.",
+    "i'm becoming someone at home with language out loud.\n\nproof: two minutes of good sentences in my mouth.\n\nplan: when ____, i read a passage aloud.",
+    "i'm becoming someone who trains every day.\n\nproof: one minute still counts.\n\nplan: when ____, i get on the bar."
   ];
   var DOW = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
