@@ -372,12 +372,29 @@
     "i'm becoming someone who trains every day.\n\nproof: one minute still counts.\n\nplan: when ____, i get on the bar."
   ];
   // bonus habits never affect the streak, perfect days or the progress bar
-  var DEFAULT_BONUS = [{ id: "bsprints", name: "sprints", target: "5 min", min: "2 min" }];
+  var DEFAULT_BONUS = [
+    { id: "bsprints", name: "sprints", target: "5 min", min: "2 min" },
+    { id: "bpresent", name: "presentation", target: "make + present a full deck", min: "" },
+    { id: "bsplits", name: "splits", target: "10 min", min: "3 min" },
+    { id: "bposture", name: "posture", target: "3 sets", min: "2 min" },
+    { id: "bdaylight", name: "daylight", target: "20 min outside", min: "10 min before noon" },
+    { id: "brecall", name: "recall", target: "5 min", min: "2 min" },
+    { id: "bnewword", name: "new word", target: "use 3 aloud", min: "use 1 aloud" },
+    { id: "breachout", name: "reach out", target: "10 min call", min: "1 message" }
+  ];
   var DOW = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
   var state = {};
   try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
-  if (!Array.isArray(state.bonus)) state.bonus = DEFAULT_BONUS.slice();
+  // offer each default once per device: later removals stick, and new defaults still arrive
+  if (!Array.isArray(state.seeded)) state.seeded = Array.isArray(state.bonus) ? ["bsprints"] : [];
+  if (!Array.isArray(state.bonus)) state.bonus = [];
+  DEFAULT_BONUS.forEach(function (b) {
+    if (state.seeded.indexOf(b.id) !== -1) return;
+    state.seeded.push(b.id);
+    var dup = state.bonus.some(function (x) { return x.name === b.name; });
+    if (!dup) state.bonus.push(b);
+  });
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
