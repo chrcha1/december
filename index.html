@@ -40,7 +40,16 @@
     stroke-linejoin: round;
   }
 
-  h1 { font-size: 20px; margin: 0 0 12px; }
+  .top { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+  h1 { flex: 1; font-size: 20px; margin: 0; }
+  #syncbtn { flex: none; background: none; border: 1.5px solid var(--text); padding: 3px 8px; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  #syncbtn.bad { border-color: var(--red); color: var(--red); font-weight: bold; }
+  #syncpanel { border: 2px solid var(--text); background: #fff; padding: 10px 14px; margin-bottom: 14px; font-size: 15px; }
+  #syncpanel p { margin: 0 0 8px; }
+  #syncpanel ol { margin: 0 0 10px; padding-left: 20px; line-height: 1.45; }
+  #syncform { display: flex; gap: 8px; }
+  #syncform input { flex: 1; min-width: 0; font: inherit; padding: 6px 8px; border: 1.5px solid var(--text); border-radius: 0; }
+  #syncform button, #syncoff { padding: 6px 12px; border: 2px solid var(--text); background: var(--today); font-weight: bold; cursor: pointer; }
 
   /* scoreboard */
   .stats { display: flex; justify-content: space-between; font-size: 15px; font-weight: bold; margin-bottom: 6px; }
@@ -286,7 +295,27 @@
 </head>
 <body>
 <main id="main">
-  <h1>success spirals: december 2026</h1>
+  <div class="top">
+    <h1>success spirals: december 2026</h1>
+    <button id="syncbtn" type="button">sync: off</button>
+  </div>
+  <div id="syncpanel" hidden>
+    <div id="syncsetup">
+      <p><b>sync across devices</b> (do this once on each device)</p>
+      <ol>
+        <li>open <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=december%20tracker" target="_blank" rel="noopener">this github page</a>, set expiration to "no expiration", and tap "generate token" (it can only touch gists)</li>
+        <li>copy the token and paste it here</li>
+      </ol>
+      <form id="syncform">
+        <input name="token" type="password" placeholder="paste token" autocomplete="off" required>
+        <button type="submit">connect</button>
+      </form>
+    </div>
+    <div id="syncon" hidden>
+      <p>this device is syncing to a secret gist on your github account.</p>
+      <button id="syncoff" type="button">disconnect this device</button>
+    </div>
+  </div>
 
   <div class="stats">
     <span id="streak"></span>
@@ -379,6 +408,164 @@
   </div>
 </main>
 <script>
+/* sync: keeps this device's data and a secret GitHub gist in step.
+   The token never leaves this browser except in requests to api.github.com. */
+(function () {
+  var API = "https://api.github.com", FILE = "december-habits.json";
+  var K_HABITS = "habits-dec-2026", K_VOCAB = "vocab-v1", K_TOKEN = "dec-sync-token", K_GIST = "dec-sync-gist";
+  var $ = function (id) { return document.getElementById(id); };
+  var busy = false, again = false, timer = null;
+
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+  function parse(s) { try { return JSON.parse(s) || {}; } catch (e) { return {}; } }
+  // stable stringify, so two copies with the same content always compare equal
+  function canon(v) {
+    if (Array.isArray(v)) return "[" + v.map(canon).join(",") + "]";
+    if (v && typeof v === "object") {
+      return "{" + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ":" + canon(v[k]); }).join(",") + "}";
+    }
+    return JSON.stringify(v);
+  }
+
+  // habits: every key carries a last-changed time in _m; the newer side wins, key by key.
+  // keys with no time on either side are combined, so nothing checked on either device is lost
+  function mergeHabits(L, R) {
+    var lm = L._m || {}, rm = R._m || {}, out = {}, m = {}, keys = {};
+    [L, R, lm, rm].forEach(function (o) { Object.keys(o).forEach(function (k) { keys[k] = 1; }); });
+    delete keys._m;
+    Object.keys(keys).forEach(function (k) {
+      var lt = lm[k] || 0, rt = rm[k] || 0;
+      var pick = lt > rt ? L : rt > lt ? R : (k in L ? L : R);
+      if (k in pick) out[k] = pick[k];
+      if (lt || rt) m[k] = Math.max(lt, rt);
+    });
+    out._m = m;
+    return out;
+  }
+  function mergeVocab(L, R) {
+    var out = { mine: {} }, k;
+    for (k in (R.mine || {})) out.mine[k] = R.mine[k];
+    for (k in (L.mine || {})) out.mine[k] = L.mine[k];
+    var run = Math.max(L.bestRun || 0, R.bestRun || 0);
+    if (run) out.bestRun = run;
+    var times = [L.bestMatch, R.bestMatch].filter(Boolean);
+    if (times.length) out.bestMatch = Math.min.apply(null, times);
+    return out;
+  }
+
+  function status(text, bad) {
+    var b = $("syncbtn");
+    if (!b) return;
+    b.textContent = text;
+    b.classList.toggle("bad", !!bad);
+  }
+  function clock() {
+    return new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).toLowerCase();
+  }
+
+  function api(method, path, body) {
+    return fetch(API + path, {
+      method: method,
+      headers: {
+        "Authorization": "Bearer " + get(K_TOKEN),
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      },
+      cache: "no-store",
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      if (!r.ok) { var e = new Error("github " + r.status); e.status = r.status; throw e; }
+      return r.json();
+    });
+  }
+
+  function findGist() {
+    if (get(K_GIST)) return Promise.resolve(get(K_GIST));
+    return api("GET", "/gists?per_page=100").then(function (list) {
+      var hit = list.filter(function (g) { return g.files && g.files[FILE]; })[0];
+      if (hit) return hit.id;
+      var files = {};
+      files[FILE] = { content: JSON.stringify({ v: 1, habits: {}, vocab: {} }) };
+      return api("POST", "/gists", { description: "december habit tracker data", public: false, files: files })
+        .then(function (g) { return g.id; });
+    }).then(function (id) { set(K_GIST, id); return id; });
+  }
+
+  function sync() {
+    if (!get(K_TOKEN)) { status("sync: off"); return Promise.resolve(); }
+    if (busy) { again = true; return Promise.resolve(); }
+    busy = true;
+    status("syncing…");
+    return findGist().then(function (id) {
+      return api("GET", "/gists/" + id).then(function (g) {
+        var remote = parse(g.files && g.files[FILE] && g.files[FILE].content);
+        var rh = remote.habits || {}, rv = remote.vocab || {};
+        // read local at the last moment so a tap made while the request was in flight is included
+        var lh = parse(get(K_HABITS)), lv = parse(get(K_VOCAB));
+        var mh = mergeHabits(lh, rh), mv = mergeVocab(lv, rv);
+        if (canon(mh) !== canon(lh)) { set(K_HABITS, JSON.stringify(mh)); if (window.decHabitsReload) window.decHabitsReload(); }
+        if (canon(mv) !== canon(lv)) { set(K_VOCAB, JSON.stringify(mv)); if (window.decVocabReload) window.decVocabReload(); }
+        if (canon(mh) === canon(rh) && canon(mv) === canon(rv)) return;
+        var files = {};
+        files[FILE] = { content: JSON.stringify({ v: 1, habits: mh, vocab: mv }) };
+        return api("PATCH", "/gists/" + id, { files: files });
+      });
+    }).then(function () {
+      status("synced " + clock());
+    }).catch(function (e) {
+      if (e.status === 401) status("sync: token rejected", true);
+      else if (e.status === 404) { set(K_GIST, null); status("sync: retrying", true); again = true; }
+      else status("sync: offline, will retry", true);
+    }).then(function () {
+      busy = false;
+      if (again) { again = false; return sync(); }
+    });
+  }
+
+  window.decSync = {
+    changed: function () {           // called after every local save
+      if (!get(K_TOKEN)) return;
+      clearTimeout(timer);
+      timer = setTimeout(sync, 1200);
+    },
+    now: sync
+  };
+
+  function panel() {
+    var on = !!get(K_TOKEN);
+    $("syncsetup").hidden = on;
+    $("syncon").hidden = !on;
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    panel();
+    $("syncbtn").addEventListener("click", function () { $("syncpanel").hidden = !$("syncpanel").hidden; });
+    $("syncform").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var t = e.target.elements.token.value.trim();
+      if (!t) return;
+      set(K_TOKEN, t);
+      set(K_GIST, null);
+      e.target.reset();
+      panel();
+      sync().then(function () { if (!$("syncbtn").classList.contains("bad")) $("syncpanel").hidden = true; });
+    });
+    $("syncoff").addEventListener("click", function () {
+      set(K_TOKEN, null);
+      set(K_GIST, null);
+      panel();
+      status("sync: off");
+    });
+    sync();
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) sync(); });
+    window.addEventListener("focus", sync);
+    window.addEventListener("online", sync);
+    setInterval(function () { if (!document.hidden) sync(); }, 120000);
+  });
+})();
+</script>
+<script>
 (function () {
   var YEAR = 2026, MONTH = 11, DAYS = 31, HABITS = 5;
   var KEY = "habits-dec-2026";
@@ -420,21 +607,38 @@
   };
   var DOW = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
-  var state = {};
-  try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
-  // offer each default once per device: later removals stick, and new defaults still arrive
-  if (!Array.isArray(state.seeded)) state.seeded = Array.isArray(state.bonus) ? ["bsprints"] : [];
-  if (!Array.isArray(state.bonus)) state.bonus = [];
-  DEFAULT_BONUS.forEach(function (b) {
-    if (state.seeded.indexOf(b.id) !== -1) return;
-    state.seeded.push(b.id);
-    var dup = state.bonus.some(function (x) { return x.name === b.name; });
-    if (!dup) state.bonus.push(b);
-  });
+  var state = {}, shadow = {};
+  function load() {
+    state = {};
+    try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+    // offer each default once per device: later removals stick, and new defaults still arrive
+    if (!Array.isArray(state.seeded)) state.seeded = Array.isArray(state.bonus) ? ["bsprints"] : [];
+    if (!Array.isArray(state.bonus)) state.bonus = [];
+    DEFAULT_BONUS.forEach(function (b) {
+      if (state.seeded.indexOf(b.id) !== -1) return;
+      state.seeded.push(b.id);
+      var dup = state.bonus.some(function (x) { return x.name === b.name; });
+      if (!dup) state.bonus.push(b);
+    });
+    if (!state._m) state._m = {};
+    shadow = JSON.parse(JSON.stringify(state));
+  }
+  load();
 
   function save() {
+    // stamp every key that changed since the last save, so sync can tell which device is newer
+    var keys = {}, t = Date.now();
+    Object.keys(state).concat(Object.keys(shadow)).forEach(function (k) { keys[k] = 1; });
+    delete keys._m;
+    Object.keys(keys).forEach(function (k) {
+      if (JSON.stringify(state[k]) !== JSON.stringify(shadow[k])) state._m[k] = t;
+    });
+    shadow = JSON.parse(JSON.stringify(state));
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    if (window.decSync) window.decSync.changed();
   }
+  // sync calls this after it has merged another device's changes into storage
+  window.decHabitsReload = function () { load(); render(); };
 
   var now = new Date();
   var today = 0; // 0 = before december, 32 = after
@@ -870,7 +1074,16 @@
   var st = {};
   try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
   st.mine = st.mine || {};   // my own sentence per word
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+    if (window.decSync) window.decSync.changed();
+  }
+  window.decVocabReload = function () {
+    try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+    st.mine = st.mine || {};
+    bscore();
+    $("mbest").textContent = st.bestMatch ? "best: " + st.bestMatch + "s" : "";
+  };
 
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) {

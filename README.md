@@ -36,7 +36,11 @@ Below the tracker: tap a word for its meaning and ten example sentences, then pr
 
 ## Where the data lives
 
-Everything is saved in the browser's local storage on the device you use. Nothing is uploaded. That means your phone and laptop keep separate copies, and clearing site data erases it.
+Each device saves to its browser's local storage. With sync on, the page also keeps a secret gist on your GitHub account (`december-habits.json`) in step, so every device shows the same thing.
+
+To turn sync on, tap "sync: off" at the top of the page and follow the two steps. It needs a GitHub token with only the `gist` scope, pasted once per device. The token is stored in that browser only and is never in this repo.
+
+When two devices change different boxes, both changes are kept. When they change the same box, the most recent change wins.
 
 ## Files
 
