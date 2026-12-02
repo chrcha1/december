@@ -18,14 +18,16 @@ The minimum is what keeps the streak alive. The streak only counts days with all
 
 ## Bonus habits
 
-Optional extras, e.g. sprints (target 5 min, minimum 2 min). They never affect the streak, perfect days or the progress bar. Add or remove them from the checklist on the page.
+Optional extras (sprints, presentation, splits, posture, daylight, recall, new word, reach out, cook). They never affect the streak, perfect days or the progress bar.
+
+- Tap a day's bonus cell to open a dropdown and check off that day's bonus habits.
+- Tap the "bonus" column header to add or remove bonus habits.
 
 ## How to use it
 
-- The checklist at the top is today. Tap a row to check it off, tap again to undo.
-- Tap "note" on a row to write a note. Boxes with a note get a yellow corner in the grid; tap the corner to read it.
-- Tap a day in the grid to open that day in the checklist. Tapping a box in the grid also checks it.
-- Tap a habit's icon in the grid header to see its purpose card. The text is editable.
+- Tap a box to check it off. Tap again to undo.
+- Press and hold a box (or right-click) to write a note. Boxes with a note get a yellow corner; tap the corner to read it.
+- Tap a habit's icon to see its purpose card, target and minimum. The text is editable.
 - Future days are locked. Past days can be backfilled.
 
 ## Vocab
