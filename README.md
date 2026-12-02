@@ -28,6 +28,10 @@ Optional extras, e.g. sprints (target 5 min, minimum 2 min). They never affect t
 - Tap a habit's icon in the grid header to see its purpose card. The text is editable.
 - Future days are locked. Past days can be backfilled.
 
+## Vocab
+
+Below the tracker: tap a word for its meaning and ten example sentences, then practise with fill-the-blank and a word-to-meaning matching round. New words are added to the `WORDS` list in `index.html`.
+
 ## Where the data lives
 
 Everything is saved in the browser's local storage on the device you use. Nothing is uploaded. That means your phone and laptop keep separate copies, and clearing site data erases it.

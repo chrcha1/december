@@ -227,6 +227,46 @@
     text-decoration: underline;
     cursor: pointer;
   }
+  /* vocab */
+  #vocab { margin-top: 36px; border-top: 3px solid var(--text); padding-top: 16px; }
+  #vocab h2 { font-size: 20px; margin: 0 0 10px; }
+  #vocab h3 { font-size: 16px; margin: 26px 0 8px; display: flex; justify-content: space-between; align-items: baseline; }
+  #vocab h3 span { font-size: 14px; font-weight: normal; }
+  .vbtn {
+    padding: 8px 12px;
+    background: #fff;
+    border: 2px solid var(--ink);
+    cursor: pointer;
+    text-align: left;
+  }
+  .vbtn:disabled { cursor: default; }
+  .vbtn.pick { background: var(--today); }
+  .vbtn.right { background: var(--ink); color: #fff; }
+  .vbtn.wrong { background: var(--red); border-color: var(--red); color: #fff; }
+  #vwords, #bopts { display: flex; flex-wrap: wrap; gap: 8px; }
+  #vwords .vbtn { font-weight: bold; }
+  #vcard { margin-top: 10px; border: 2px solid var(--text); background: #fff; padding: 12px 14px; }
+  #vcard p { margin: 0 0 8px; }
+  #vcard ol { margin: 0 0 10px; padding-left: 22px; line-height: 1.5; }
+  #vcard li { margin-bottom: 6px; }
+  #vcard label { display: block; font-size: 14px; font-weight: bold; }
+  #vcard textarea {
+    display: block;
+    width: 100%;
+    height: 64px;
+    margin-top: 4px;
+    font: inherit;
+    padding: 6px 8px;
+    border: 1.5px solid var(--text);
+    border-radius: 0;
+    resize: vertical;
+  }
+  #bsent { font-size: 18px; line-height: 1.5; margin: 0 0 12px; min-height: 54px; }
+  #bnext, #mnew { margin-top: 12px; background: var(--today); font-weight: bold; }
+  #mgrid { display: grid; grid-template-columns: 110px 1fr; gap: 8px; }
+  #mgrid .vbtn { font-size: 14px; }
+  #mgrid .vbtn.w { font-size: 16px; font-weight: bold; }
+  #mstat { margin: 10px 0 0; font-size: 14px; min-height: 20px; }
 </style>
 </head>
 <body>
@@ -293,6 +333,22 @@
     <tbody id="grid"></tbody>
     <tfoot><tr id="totals"></tr></tfoot>
   </table>
+
+  <section id="vocab">
+    <h2>vocab</h2>
+    <div id="vwords"></div>
+    <div id="vcard" hidden></div>
+
+    <h3>fill the blank <span id="bscore"></span></h3>
+    <p id="bsent"></p>
+    <div id="bopts"></div>
+    <button id="bnext" class="vbtn" type="button" hidden>next</button>
+
+    <h3>match <span id="mbest"></span></h3>
+    <div id="mgrid"></div>
+    <p id="mstat"></p>
+    <button id="mnew" class="vbtn" type="button">new round</button>
+  </section>
 
   <div id="pop" hidden>
     <h2 id="poptitle"></h2>
@@ -624,6 +680,236 @@
   }
 
   render();
+})();
+</script>
+<script>
+/* vocab: word cards, fill the blank, matching. To add a word, add an entry to WORDS.
+   In a sentence, *asterisks* mark the word: it is bolded on the card and blanked in the game. */
+(function () {
+  var WORDS = [
+    { w: "tacit", d: "understood or agreed without being said out loud", s: [
+      "Nobody ever said it out loud, but there was a *tacit* agreement on the team that Friday afternoons were meeting-free.",
+      "When her manager didn't object to the plan, she took his silence as *tacit* approval.",
+      "The roommates had a *tacit* rule: whoever cooks doesn't do the dishes.",
+      "He never apologized, but showing up with coffee the next morning was a *tacit* admission that he'd been wrong.",
+      "There's a *tacit* understanding at the gym that you don't take the squat rack someone left their water bottle on.",
+      "By laughing at the joke, she gave it her *tacit* endorsement.",
+      "The two rivals reached a *tacit* truce and simply stopped mentioning each other.",
+      "Much of what a senior engineer knows is *tacit* knowledge, picked up over years and never written in any doc.",
+      "Her nod across the table was *tacit* permission to keep going.",
+      "They never discussed money, relying on a *tacit* assumption that they'd split everything evenly."
+    ] },
+    { w: "smug", d: "annoyingly pleased with yourself", s: [
+      "He leaned back with a *smug* grin after his prediction turned out to be right.",
+      "\"Told you so,\" she said, looking unbearably *smug*.",
+      "I try not to sound *smug* when I mention I finished the project a week early.",
+      "The winner's *smug* little speech made the whole room root against him.",
+      "Nobody is more *smug* than someone who just started waking up at 5am and needs you to know it.",
+      "She shot him a *smug* look when her code passed every test on the first try.",
+      "His *smug* certainty that he couldn't lose is exactly why he stopped preparing.",
+      "Don't get *smug* about a three-day streak; the hard part hasn't started.",
+      "The cat sat in the stolen chair looking thoroughly *smug*.",
+      "He was so *smugly* sure of his answer that he never bothered to check it."
+    ] },
+    { w: "disconcerted", d: "unsettled or thrown off balance by something unexpected", s: [
+      "She was *disconcerted* to find that her badge no longer opened the office door.",
+      "He seemed *disconcerted* by the long silence that followed his question.",
+      "I was a little *disconcerted* when the interviewer already knew where I lived.",
+      "*Disconcerted* by the sudden applause, the speaker lost his place in his notes.",
+      "She felt *disconcerted* seeing her quiet coworker screaming at a football game.",
+      "The usually confident CEO looked *disconcerted* when a junior employee corrected his numbers.",
+      "He was *disconcerted* to realize everyone else in the room had read the document except him.",
+      "I'm always slightly *disconcerted* when a stranger remembers my name and I can't recall theirs.",
+      "The dog's steady, unblinking stare left the delivery driver *disconcerted*.",
+      "She smiled to hide how *disconcerted* she was by the unexpected compliment."
+    ] },
+    { w: "insolent", d: "boldly rude and disrespectful, especially toward someone in charge", s: [
+      "The student's *insolent* eye-roll earned him a trip to the principal's office.",
+      "\"Make me,\" he said, with an *insolent* shrug.",
+      "The waiter's *insolent* tone suggested we were wasting his time by ordering.",
+      "She was fired for an *insolent* email telling the director to do his own job.",
+      "The teenager slouched in his chair and gave an *insolent* one-word answer to every question.",
+      "He kept scrolling on his phone while the judge spoke, an *insolent* move that did not help his case.",
+      "What the coach called *insolent*, the player called honest.",
+      "The new hire's *insolent* habit of interrupting the VP made the whole team wince.",
+      "She answered her mother's question with an *insolent* laugh and walked out.",
+      "His *insolence* toward the referee got him thrown out of the game."
+    ] },
+    { w: "retort", d: "a quick, sharp reply; or to reply that way", s: [
+      "\"At least I showed up,\" she *retorted* when he teased her about being late.",
+      "He had the perfect *retort*, but only thought of it an hour after the argument.",
+      "\"And whose fault is that?\" came the swift *retort*.",
+      "When the heckler shouted that the joke was old, the comedian *retorted*, \"So is your jacket.\"",
+      "She bit back a sharp *retort* and simply nodded instead.",
+      "\"I don't need your advice,\" he *retorted*, a little too quickly.",
+      "Her *retort* was so quick and so funny that even the person she'd insulted laughed.",
+      "Accused of being lazy, he could only *retort* that he was \"conserving energy.\"",
+      "\"You'd know,\" she *retorted*, and the table went silent.",
+      "He opened his mouth to *retort*, then realized she was right."
+    ] }
+  ];
+
+  var KEY = "vocab-v1";
+  var st = {};
+  try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  st.mine = st.mine || {};   // my own sentence per word
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  // "a *b* c" -> nodes, with the starred part bolded or blanked
+  function fill(node, sentence, blank) {
+    node.textContent = "";
+    sentence.split("*").forEach(function (part, i) {
+      if (i % 2 === 0) node.appendChild(document.createTextNode(part));
+      else node.appendChild(blank ? document.createTextNode("_______") : el("b", "", part));
+    });
+  }
+
+  /* ---------- word cards ---------- */
+  var open = null;
+  function renderWords() {
+    $("vwords").textContent = "";
+    WORDS.forEach(function (x) {
+      var b = el("button", "vbtn" + (open === x.w ? " pick" : ""), x.w);
+      b.type = "button";
+      b.dataset.w = x.w;
+      $("vwords").appendChild(b);
+    });
+    var card = $("vcard");
+    card.textContent = "";
+    card.hidden = !open;
+    if (!open) return;
+    var x = WORDS.filter(function (y) { return y.w === open; })[0];
+    var p = el("p");
+    p.appendChild(el("b", "", x.w + ": "));
+    p.appendChild(document.createTextNode(x.d));
+    card.appendChild(p);
+    var ol = el("ol");
+    x.s.forEach(function (s) { var li = el("li"); fill(li, s, false); ol.appendChild(li); });
+    card.appendChild(ol);
+    var lab = el("label", "", "my own sentence");
+    var ta = el("textarea");
+    ta.value = st.mine[x.w] || "";
+    ta.addEventListener("input", function () {
+      if (ta.value.trim()) st.mine[x.w] = ta.value; else delete st.mine[x.w];
+      save();
+    });
+    lab.appendChild(ta);
+    card.appendChild(lab);
+  }
+  $("vwords").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    open = open === b.dataset.w ? null : b.dataset.w;
+    renderWords();
+  });
+
+  /* ---------- fill the blank ---------- */
+  var run = 0, q = null, lastS = null;
+  function bscore() {
+    $("bscore").textContent = "in a row: " + run + " · best: " + (st.bestRun || 0);
+  }
+  function newBlank() {
+    var x, s;
+    do {
+      x = WORDS[Math.floor(Math.random() * WORDS.length)];
+      s = x.s[Math.floor(Math.random() * x.s.length)];
+    } while (s === lastS);
+    lastS = s;
+    q = { w: x.w, s: s, done: false };
+    fill($("bsent"), s, true);
+    var others = shuffle(WORDS.filter(function (y) { return y.w !== x.w; })).slice(0, 4);
+    $("bopts").textContent = "";
+    shuffle(others.concat([x])).forEach(function (y) {
+      var b = el("button", "vbtn", y.w);
+      b.type = "button";
+      b.dataset.w = y.w;
+      $("bopts").appendChild(b);
+    });
+    $("bnext").hidden = true;
+    bscore();
+  }
+  $("bopts").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b || q.done) return;
+    q.done = true;
+    var ok = b.dataset.w === q.w;
+    run = ok ? run + 1 : 0;
+    if (run > (st.bestRun || 0)) { st.bestRun = run; save(); }
+    Array.prototype.forEach.call($("bopts").children, function (c) {
+      c.disabled = true;
+      if (c.dataset.w === q.w) c.classList.add("right");
+    });
+    if (!ok) b.classList.add("wrong");
+    fill($("bsent"), q.s, false);
+    $("bnext").hidden = false;
+    bscore();
+  });
+  $("bnext").addEventListener("click", newBlank);
+
+  /* ---------- match ---------- */
+  var m = null;
+  function newMatch() {
+    var set = shuffle(WORDS).slice(0, 5), defs = shuffle(set);
+    m = { left: set.length, pick: null, miss: 0, start: 0 };
+    var g = $("mgrid");
+    g.textContent = "";
+    set.forEach(function (x, i) {
+      var w = el("button", "vbtn w", x.w);
+      w.type = "button"; w.dataset.w = x.w; w.dataset.side = "w";
+      var d = el("button", "vbtn", defs[i].d);
+      d.type = "button"; d.dataset.w = defs[i].w; d.dataset.side = "d";
+      g.appendChild(w); g.appendChild(d);
+    });
+    $("mstat").textContent = "tap a word, then its meaning";
+    $("mbest").textContent = st.bestMatch ? "best: " + st.bestMatch + "s" : "";
+  }
+  $("mgrid").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    if (!m.start) m.start = Date.now();
+    if (b.dataset.side === "w") {
+      if (m.pick) m.pick.classList.remove("pick");
+      m.pick = b;
+      b.classList.add("pick");
+      return;
+    }
+    if (!m.pick) return;
+    if (b.dataset.w === m.pick.dataset.w) {
+      [b, m.pick].forEach(function (x) { x.classList.remove("pick"); x.classList.add("right"); x.disabled = true; });
+      m.pick = null;
+      if (--m.left === 0) {
+        var secs = Math.max(1, Math.round((Date.now() - m.start) / 1000));
+        var clean = m.miss === 0;
+        if (clean && (!st.bestMatch || secs < st.bestMatch)) { st.bestMatch = secs; save(); }
+        $("mstat").textContent = "done in " + secs + "s, " + m.miss + " miss" + (m.miss === 1 ? "" : "es") +
+          (clean ? "" : " (only clean rounds count for best)");
+        $("mbest").textContent = st.bestMatch ? "best: " + st.bestMatch + "s" : "";
+      }
+    } else {
+      m.miss++;
+      b.classList.add("wrong");
+      setTimeout(function () { b.classList.remove("wrong"); }, 400);
+    }
+  });
+  $("mnew").addEventListener("click", newMatch);
+
+  renderWords();
+  newBlank();
+  newMatch();
 })();
 </script>
 </body>
