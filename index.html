@@ -122,6 +122,30 @@
   tfoot td { font-size: 12px; font-weight: bold; padding: 8px 0; }
   .hint { font-size: 13px; color: #444; margin: 10px 0 0; }
 
+  /* month at a glance */
+  #month { margin-top: 30px; }
+  #month h2 { font-size: 18px; margin: 0 0 8px; }
+  #cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  #cal .dow { font-size: 12px; font-weight: bold; text-align: center; }
+  #cal button {
+    min-height: 54px;
+    padding: 4px 2px;
+    background: #fff;
+    border: 1.5px solid var(--line);
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  #cal button.future { color: var(--faint); font-weight: normal; background: none; cursor: default; }
+  #cal button.today { border: 3px solid var(--text); background: var(--today); }
+  #cal button.perfect { background: var(--ink); border-color: var(--ink); color: #fff; }
+  #cal .pips { display: flex; justify-content: center; gap: 2px; margin-top: 5px; }
+  #cal .pips i { width: 7px; height: 7px; border: 1.5px solid var(--ink); }
+  #cal .pips i.on { background: var(--ink); }
+  #cal button.perfect .pips i { border-color: #fff; background: #fff; }
+  #cal .plus { display: block; font-size: 11px; font-weight: normal; margin-top: 2px; min-height: 13px; }
+  #month p { font-size: 13px; color: #444; margin: 8px 0 0; }
+
   /* small popover for notes and purpose cards */
   #pop {
     position: absolute;
@@ -309,6 +333,12 @@
   </table>
   <p class="hint">tap a box to check it &middot; hold a box to add a note &middot; tap an icon for its why</p>
 
+  <section id="month">
+    <h2>december at a glance</h2>
+    <div id="cal"></div>
+    <p>each square is one habit, in column order &middot; filled day = all five &middot; +n = bonus</p>
+  </section>
+
   <section id="vocab">
     <h2>vocab</h2>
     <div id="vwords"></div>
@@ -486,7 +516,30 @@
     }
     $("totals").innerHTML = html + '<td class="bcol">+' + bonusTotal + "</td>";
 
+    renderCal();
     if (dropDay !== null) renderDrop();
+  }
+
+  function renderCal() {
+    var cal = $("cal"), d, h;
+    cal.textContent = "";
+    DOW.forEach(function (n) { cal.appendChild(el("div", "dow", n)); });
+    for (d = new Date(YEAR, MONTH, 1).getDay(); d > 0; d--) cal.appendChild(el("div"));
+    for (d = 1; d <= DAYS; d++) {
+      var cls = d > today ? "future" : (dayCount(d) === HABITS ? "perfect" : "");
+      if (d === today) cls += " today";
+      var b = el("button", cls, String(d));
+      b.type = "button";
+      b.dataset.day = d;
+      b.disabled = d > today;
+      b.setAttribute("aria-label", dayName(d) + ", " + dayCount(d) + " of " + HABITS);
+      var pips = el("span", "pips");
+      for (h = 0; h < HABITS; h++) pips.appendChild(el("i", state[d + "-" + h] ? "on" : ""));
+      b.appendChild(pips);
+      var bc = bonusCount(d);
+      b.appendChild(el("span", "plus", bc ? "+" + bc : ""));
+      cal.appendChild(b);
+    }
   }
 
   /* ---------- popovers ---------- */
@@ -665,6 +718,12 @@
     if (state[id]) delete state[id]; else state[id] = 1;
     save();
     render();
+  });
+
+  // tap a day in the month view to jump to its row
+  $("cal").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (b && !b.disabled) rows[+b.dataset.day].tr.scrollIntoView({ block: "center" });
   });
 
   // press and hold a box (or right-click it) to write a note
