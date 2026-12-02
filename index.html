@@ -252,6 +252,7 @@
     resize: vertical;
   }
   #bsent { font-size: 18px; line-height: 1.5; margin: 0 0 12px; min-height: 54px; }
+  #bdef { margin: 12px 0 0; padding: 8px 10px; background: #fff; border-left: 4px solid var(--ink); }
   #bnext, #mnew { margin-top: 12px; background: var(--today); font-weight: bold; }
   #mgrid { display: grid; grid-template-columns: 110px 1fr; gap: 8px; }
   #mgrid .vbtn { font-size: 14px; }
@@ -316,6 +317,7 @@
     <h3>fill the blank <span id="bscore"></span></h3>
     <p id="bsent"></p>
     <div id="bopts"></div>
+    <p id="bdef" hidden></p>
     <button id="bnext" class="vbtn" type="button" hidden>next</button>
 
     <h3>match <span id="mbest"></span></h3>
@@ -885,7 +887,8 @@
       s = x.s[Math.floor(Math.random() * x.s.length)];
     } while (s === lastS);
     lastS = s;
-    q = { w: x.w, s: s, done: false };
+    q = { w: x.w, d: x.d, s: s, done: false };
+    $("bdef").hidden = true;
     fill($("bsent"), s, true);
     var others = shuffle(WORDS.filter(function (y) { return y.w !== x.w; })).slice(0, 4);
     $("bopts").textContent = "";
@@ -911,6 +914,11 @@
     });
     if (!ok) b.classList.add("wrong");
     fill($("bsent"), q.s, false);
+    var def = $("bdef");
+    def.textContent = "";
+    def.appendChild(el("b", "", q.w + ": "));
+    def.appendChild(document.createTextNode(q.d));
+    def.hidden = false;
     $("bnext").hidden = false;
     bscore();
   });
