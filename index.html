@@ -11,9 +11,9 @@
     --line: #5f7fae;
     --ink: #0b2a6b;
     --text: #111;
-    --faint: #8a8a8a;
+    --faint: #777;
     --today: #ffe066;
-    --sticky: #ffe97a;
+    --note: #fff8d6;
     --tab: #ffc400;
     --red: #c41616;
   }
@@ -27,46 +27,93 @@
     -webkit-tap-highlight-color: transparent;
   }
   main { max-width: 520px; margin: 0 auto; position: relative; }
+  button { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
 
-  .top { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
-  h1 { flex: 1; font-size: 20px; font-weight: bold; margin: 0; }
-  #penmode {
-    font: inherit;
-    font-size: 13px;
-    font-weight: bold;
-    color: var(--text);
-    background: none;
-    border: 2px solid var(--text);
-    padding: 3px 8px;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  body.writing #penmode { background: var(--sticky); }
-  body.writing table { outline: 2px solid var(--tab); outline-offset: 2px; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
 
   /* scoreboard */
-  .stats {
-    display: flex;
-    justify-content: space-between;
-    font-size: 14px;
-    font-weight: bold;
-    margin-bottom: 6px;
-  }
-  .bar { height: 22px; border: 2px solid var(--ink); margin-bottom: 4px; }
-  .bar div {
-    height: 100%;
-    width: 0;
-    background: var(--ink);
-    transition: width .25s;
-  }
-  .barlabel {
-    font-size: 13px;
-    margin-bottom: 14px;
-    display: flex;
-    justify-content: space-between;
-  }
+  .stats { display: flex; justify-content: space-between; font-size: 15px; font-weight: bold; margin-bottom: 6px; }
+  .bar { height: 20px; border: 2px solid var(--ink); margin-bottom: 4px; }
+  .bar div { height: 100%; width: 0; background: var(--ink); transition: width .25s; }
+  .barlabel { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 18px; }
 
-  /* grid */
+  /* day panel: the big checklist */
+  #panel { border: 2px solid var(--text); margin-bottom: 20px; background: #fff; }
+  .phead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    font-weight: bold;
+    background: var(--today);
+    border-bottom: 2px solid var(--text);
+  }
+  .phead button { background: none; border: 0; padding: 0; font-size: 14px; text-decoration: underline; cursor: pointer; }
+  .row { display: flex; align-items: stretch; border-bottom: 1px solid #ccc; }
+  .row:last-child { border-bottom: 0; }
+  .chk {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 6px 12px;
+    background: none;
+    border: 0;
+    text-align: left;
+    cursor: pointer;
+  }
+  .chk:disabled { cursor: default; color: var(--faint); }
+  .sq {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border: 2px solid var(--ink);
+    color: #fff;
+    font-size: 20px;
+    font-weight: bold;
+    line-height: 26px;
+    text-align: center;
+  }
+  .row.on .sq { background: var(--ink); }
+  .nm { font-weight: bold; }
+  .goal { display: block; font-size: 13px; }
+  .goal em { color: var(--red); font-weight: bold; }
+  .side {
+    flex: none;
+    background: none;
+    border: 0;
+    border-left: 1px solid #ccc;
+    padding: 0 12px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .side.has { background: var(--tab); font-weight: bold; }
+  .side.rm { color: var(--faint); padding: 0 10px; }
+  .sub {
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: bold;
+    background: #eee;
+    border-bottom: 1px solid #ccc;
+  }
+  .sub span { font-weight: normal; }
+  #addrow { padding: 10px 12px; }
+  #addopen { background: none; border: 0; padding: 0; font-size: 14px; text-decoration: underline; cursor: pointer; }
+  #addform { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #addform input {
+    font: inherit;
+    font-size: 16px;
+    padding: 6px 8px;
+    border: 1.5px solid var(--text);
+    border-radius: 0;
+    min-width: 0;
+  }
+  #addform input[name=name] { grid-column: 1 / -1; }
+  #addform button { grid-column: 1 / -1; padding: 8px; border: 2px solid var(--text); background: var(--today); font-weight: bold; cursor: pointer; }
+
+  /* month grid */
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   th, td { border: 1.5px solid var(--line); text-align: center; padding: 0; }
   td { position: relative; }
@@ -75,30 +122,17 @@
     top: 0;
     z-index: 3;
     background: var(--paper);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: bold;
-    line-height: 1.3;
-    padding: 6px 2px;
+    padding: 6px 1px;
     vertical-align: bottom;
     box-shadow: 0 2px 0 var(--ink);
   }
   thead th.habit { cursor: pointer; }
-  thead th small { display: block; font-weight: normal; font-size: 12px; }
-  thead th em {
-    display: none;
-    font-size: 12px;
-    font-style: italic;
-    font-weight: bold;
-    color: var(--red);
-  }
-  @media (hover: hover) {
-    thead th:hover small { display: none; }
-    thead th:hover em { display: block; }
-  }
   thead th svg {
     display: block;
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
     margin: 0 auto 3px;
     fill: none;
     stroke: var(--ink);
@@ -106,40 +140,39 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  th.day { width: 68px; font-size: 13px; font-weight: bold; white-space: nowrap; }
-  tr.future th.day { color: var(--faint); font-weight: normal; }
+  th.day { width: 66px; font-size: 13px; white-space: nowrap; cursor: pointer; }
+  tr.future th.day { color: var(--faint); font-weight: normal; cursor: default; }
   tr.today th.day { background: var(--today); }
-  tr.today td, tr.today th.day {
-    border-top: 3px solid var(--text);
-    border-bottom: 3px solid var(--text);
-  }
-  tr.perfect th.day { background: var(--ink); color: var(--paper); }
+  tr.today td, tr.today th.day { border-top: 3px solid var(--text); border-bottom: 3px solid var(--text); }
+  tr.perfect th.day { background: var(--ink); color: #fff; }
+  tr.sel th.day { text-decoration: underline; }
 
   td button.box {
     display: block;
     width: 100%;
-    height: 42px;
+    height: 40px;
     border: 0;
-    background: none;
-    font: inherit;
-    font-size: 26px;
-    font-weight: bold;
-    line-height: 42px;
-    color: var(--paper);
-    cursor: pointer;
     padding: 0;
+    background: none;
+    color: #fff;
+    font-size: 24px;
+    font-weight: bold;
+    line-height: 40px;
+    cursor: pointer;
   }
   td button.box.on { background: var(--ink); }
   td button.box:disabled { cursor: default; }
+  td button.bonus { color: var(--ink); font-size: 14px; }
+  th.bcol, td.bcol { border-left: 3px double var(--line); }
 
-  /* a box with a note gets a folded yellow corner you can tap */
+  /* a box with a note gets a yellow corner you can tap */
   td button.tab {
     display: none;
     position: absolute;
     top: 0;
     right: 0;
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
     border: 0;
     padding: 0;
     background: none;
@@ -151,33 +184,28 @@
     position: absolute;
     top: 0;
     right: 0;
-    border-top: 17px solid var(--tab);
-    border-left: 17px solid transparent;
+    border-top: 16px solid var(--tab);
+    border-left: 16px solid transparent;
   }
+  tfoot td { font-size: 12px; font-weight: bold; padding: 8px 0; }
 
-  tfoot td { font-size: 13px; font-weight: bold; padding: 8px 0; }
-  .rules { font-size: 14px; line-height: 1.6; margin: 18px 0 0; padding-left: 18px; }
-
-  /* little popover: sticky note for box notes, index card for purposes */
+  /* small popover for notes and purpose cards */
   #pop {
     position: absolute;
     z-index: 5;
-    width: 260px;
+    width: 280px;
     max-width: 100%;
-    background: #fff8d6;
-    border: 1.5px solid var(--text);
+    background: var(--note);
+    border: 2px solid var(--text);
     padding: 12px 14px 8px;
   }
   #pop.card { background: #fff; width: 300px; }
-  #pop h2 { font-size: 15px; margin: 0 0 4px; }
-  #pop p { font-size: 14px; margin: 0 0 8px; }
-  #pop p em { color: var(--red); font-weight: bold; }
+  #pop h2 { font-size: 15px; margin: 0 0 6px; }
   #pop textarea {
     display: block;
     width: 100%;
     height: 96px;
     font: inherit;
-    font-size: 16px;
     line-height: 1.45;
     color: var(--text);
     background: none;
@@ -191,48 +219,46 @@
   #pop button {
     display: block;
     margin: 6px 0 0 auto;
-    font: inherit;
-    font-size: 14px;
-    font-weight: bold;
-    color: var(--text);
     background: none;
     border: 0;
     padding: 4px 0;
-    cursor: pointer;
-    text-decoration: underline;
-  }
-  #chip {
-    position: absolute;
-    z-index: 4;
-    font: inherit;
     font-size: 14px;
     font-weight: bold;
-    color: var(--text);
-    background: #fff8d6;
-    border: 1.5px solid var(--text);
-    padding: 5px 9px;
+    text-decoration: underline;
     cursor: pointer;
-    white-space: nowrap;
   }
-  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <main id="main">
-  <div class="top">
-    <h1>success spirals: december 2026</h1>
-    <button id="penmode" type="button">&#9998; note</button>
-  </div>
+  <h1>success spirals: december 2026</h1>
 
   <div class="stats">
     <span id="streak"></span>
-    <span id="todaystat"></span>
+    <span id="perfect"></span>
   </div>
   <div class="bar"><div id="fill"></div></div>
   <div class="barlabel">
     <span id="boxes"></span>
-    <span id="perfect"></span>
+    <span id="bonusstat"></span>
   </div>
+
+  <section id="panel">
+    <div class="phead">
+      <span id="ptitle"></span>
+      <button id="backtoday" type="button" hidden>back to today</button>
+    </div>
+    <div id="prows"></div>
+    <div id="addrow">
+      <button id="addopen" type="button">+ add bonus habit</button>
+      <form id="addform" hidden>
+        <input name="name" placeholder="name (e.g. stretch)" maxlength="20" required>
+        <input name="target" placeholder="target (e.g. 5 min)" maxlength="20">
+        <input name="min" placeholder="minimum (e.g. 2 min)" maxlength="20">
+        <button type="submit">add</button>
+      </form>
+    </div>
+  </section>
 
   <table>
     <thead>
@@ -240,23 +266,27 @@
         <th class="day"></th>
         <th class="habit" data-h="0">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v6M12 10l-5 5M12 10l5 5M5 19c3-3 11-3 14 0M4 21h16"/></svg>
-          meditate<small>20 min</small><em>min 13</em>
+          meditate
         </th>
         <th class="habit" data-h="1">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v11H11l-5 5v-5H4zM8 8h8M8 11h5"/></svg>
-          speak<small>1+ min</small><em>min 1</em>
+          speak
         </th>
         <th class="habit" data-h="2">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-1.5-8-1v13c3-.5 6-.5 8 1 2-1.5 5-1.5 8-1V5c-3-.5-6-.5-8 1zM12 6v13"/></svg>
-          read<small>30 min</small><em>min 5</em>
+          read
         </th>
         <th class="habit" data-h="3">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h3l5 4V5L6 9zM15 9a4 4 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11"/></svg>
-          aloud<small>2+ min</small><em>min 2</em>
+          aloud
         </th>
         <th class="habit" data-h="4">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18M9 3l2 7M15 3l-2 7M12 10v7h8"/><circle cx="12" cy="7.5" r="2"/></svg>
-          abs<small>3 x 10</small><em>min 1 min</em>
+          abs
+        </th>
+        <th class="bcol">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          bonus
         </th>
       </tr>
     </thead>
@@ -264,19 +294,8 @@
     <tfoot><tr id="totals"></tr></tfoot>
   </table>
 
-  <ul class="rules">
-    <li><b>minimums that keep the streak alive:</b></li>
-    <li>meditate: 13 min</li>
-    <li>speak: 1 min out loud to myself, explaining something i learned today</li>
-    <li>read: 5 min</li>
-    <li>aloud: 2 min reading out loud</li>
-    <li>abs: 1 min (target: 3 x 10 hanging straight leg raises)</li>
-  </ul>
-
-  <button id="chip" type="button" hidden>&#9998; add note</button>
   <div id="pop" hidden>
     <h2 id="poptitle"></h2>
-    <p id="popmeta"></p>
     <textarea id="poptext"></textarea>
     <button id="popdone" type="button">done</button>
   </div>
@@ -286,10 +305,9 @@
   var YEAR = 2026, MONTH = 11, DAYS = 31, HABITS = 5;
   var KEY = "habits-dec-2026";
   var NAMES = ["meditate", "speak", "read", "aloud", "abs"];
-  var TARGETS = ["20 min", "1+ min", "30 min", "2+ min", "3 x 10 hanging straight leg raises"];
+  var TARGETS = ["20 min", "1+ min", "30 min", "2+ min", "3 x 10 leg raises"];
   var MINS = ["13 min", "1 min", "5 min", "2 min", "1 min"];
-  // purpose cards: identity in progress, proof from today's action, if-then plan.
-  // edit them on the page (fill in the blanks); edits are saved
+  // purpose cards: identity in progress, proof from today's action, if-then plan
   var PURPOSE = [
     "i'm becoming someone who can sit with my own mind.\n\nproof: every sit counts, even the restless ones.\n\nplan: when ____, i sit down and start the timer.",
     "i'm becoming a clear speaker who says what i mean.\n\nproof: each minute out loud is a rep.\n\nplan: when ____, i explain one thing i learned today.",
@@ -297,10 +315,13 @@
     "i'm becoming someone at home with language out loud.\n\nproof: two minutes of good sentences in my mouth.\n\nplan: when ____, i read a passage aloud.",
     "i'm becoming someone who trains every day.\n\nproof: one minute still counts.\n\nplan: when ____, i get on the bar."
   ];
+  // bonus habits never affect the streak, perfect days or the progress bar
+  var DEFAULT_BONUS = [{ id: "bsprints", name: "sprints", target: "5 min", min: "2 min" }];
   var DOW = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
   var state = {};
   try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  if (!Array.isArray(state.bonus)) state.bonus = DEFAULT_BONUS.slice();
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
@@ -310,136 +331,59 @@
   var today = 0; // 0 = before december, 32 = after
   if (now.getFullYear() === YEAR && now.getMonth() === MONTH) today = now.getDate();
   else if (now > new Date(YEAR, MONTH, DAYS)) today = DAYS + 1;
+  var sel = Math.max(1, Math.min(today, DAYS)); // day shown in the panel
 
-  var main = document.getElementById("main");
-  var grid = document.getElementById("grid");
-  var pop = document.getElementById("pop");
-  var popText = document.getElementById("poptext");
-  var popMeta = document.getElementById("popmeta");
-  var chip = document.getElementById("chip");
-  var rows = {};
-  var cells = {};      // "day-habit" -> td
-  var cur = null;      // what the popover is editing
-  var chipId = null, chipTimer = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var main = $("main"), grid = $("grid"), prows = $("prows");
+  var pop = $("pop"), popText = $("poptext");
+  var rows = {}, boxes = {}, cells = {}, bonusBtn = {};
+  var cur = null; // what the popover is editing
 
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function dayName(d) { return DOW[new Date(YEAR, MONTH, d).getDay()] + " " + d; }
   function dayCount(d) {
     var n = 0;
     for (var h = 0; h < HABITS; h++) if (state[d + "-" + h]) n++;
     return n;
   }
-
-  function label(d, perfect) {
-    return (perfect ? "★ " : "") +
-      DOW[new Date(YEAR, MONTH, d).getDay()] + " " + d;
+  function bonusCount(d) {
+    var n = 0;
+    state.bonus.forEach(function (b) { if (state[d + "-" + b.id]) n++; });
+    return n;
   }
-
-  /* ---------- popover ---------- */
-
-  function place(el, anchor) {
-    el.hidden = false;
-    var m = main.getBoundingClientRect(), r = anchor.getBoundingClientRect();
-    var w = el.offsetWidth;
-    var left = r.left - m.left + r.width / 2 - w / 2;
-    left = Math.max(0, Math.min(left, m.width - w));
-    el.style.left = left + "px";
-    el.style.top = (r.bottom - m.top + 6) + "px";
+  function habitName(k) {
+    if (/^\d+$/.test(k)) return NAMES[+k];
+    var b = state.bonus.filter(function (x) { return x.id === k; })[0];
+    return b ? b.name : "bonus";
   }
+  function split(id) { var i = id.indexOf("-"); return [+id.slice(0, i), id.slice(i + 1)]; }
 
-  function hideChip() {
-    clearTimeout(chipTimer);
-    chip.hidden = true;
-    chipId = null;
-  }
-
-  function setWriting(on) {
-    document.body.classList.toggle("writing", on);
-    document.getElementById("penmode").textContent = on ? "tap a box" : "✎ note";
-  }
-
-  function closePop() {
-    pop.hidden = true;
-    cur = null;
-    setWriting(false);
-  }
-
-  function openNote(id, focus) {
-    hideChip();
-    var parts = id.split("-");
-    cur = { type: "note", key: "n" + id, id: id };
-    pop.className = "";
-    document.getElementById("poptitle").textContent =
-      label(+parts[0], false) + " · " + NAMES[+parts[1]];
-    popMeta.hidden = true;
-    popText.placeholder = "how did it feel?";
-    popText.value = state[cur.key] || "";
-    place(pop, cells[id]);
-    if (focus) popText.focus();
-  }
-
-  function openPurpose(h, anchor) {
-    hideChip();
-    cur = { type: "purpose", key: "p" + h, h: h };
-    pop.className = "card";
-    document.getElementById("poptitle").textContent = NAMES[h];
-    popMeta.hidden = false;
-    popMeta.textContent = "target: " + TARGETS[h] + " · ";
-    var em = document.createElement("em");
-    em.textContent = "minimum: " + MINS[h];
-    popMeta.appendChild(em);
-    popText.placeholder = "who am i becoming?";
-    popText.value = state[cur.key] || PURPOSE[h];
-    place(pop, anchor);
-  }
-
-  popText.addEventListener("input", function () {
-    if (!cur) return;
-    var v = popText.value;
-    if (cur.type === "note") {
-      if (v.trim()) state[cur.key] = v; else delete state[cur.key];
-      cells[cur.id].classList.toggle("has", !!state[cur.key]);
-    } else {
-      if (v.trim() && v !== PURPOSE[cur.h]) state[cur.key] = v; else delete state[cur.key];
-    }
-    save();
-  });
-
-  document.getElementById("popdone").addEventListener("click", closePop);
-
-  // a tap outside an open popover only closes it (it never checks a box by accident)
-  document.addEventListener("click", function (e) {
-    if (pop.hidden || pop.contains(e.target)) return;
-    e.stopPropagation();
-    e.preventDefault();
-    closePop();
-  }, true);
-
-  document.getElementById("penmode").addEventListener("click", function () {
-    hideChip();
-    setWriting(!document.body.classList.contains("writing"));
-  });
-
-  chip.addEventListener("click", function () {
-    var id = chipId;
-    if (id) openNote(id, true);
-  });
-
-  document.querySelector("thead").addEventListener("click", function (e) {
-    var th = e.target.closest("th.habit");
-    if (th) openPurpose(+th.dataset.h, th);
-  });
-
-  /* ---------- grid ---------- */
+  /* ---------- everything on screen is drawn from state ---------- */
 
   function render() {
-    var total = 0, perfectDays = 0, d, h;
+    var total = 0, perfectDays = 0, bonusTotal = 0, d, h;
 
     for (d = 1; d <= DAYS; d++) {
-      var c = dayCount(d);
+      var c = dayCount(d), bc = bonusCount(d);
       total += c;
+      bonusTotal += bc;
       var perfect = c === HABITS;
       if (perfect) perfectDays++;
       rows[d].tr.classList.toggle("perfect", perfect);
-      rows[d].th.textContent = label(d, perfect);
+      rows[d].tr.classList.toggle("sel", d === sel);
+      rows[d].th.textContent = (perfect ? "★ " : "") + dayName(d);
+      bonusBtn[d].textContent = bc ? "+" + bc : "";
+      for (h = 0; h < HABITS; h++) {
+        var id = d + "-" + h, on = !!state[id];
+        boxes[id].textContent = on ? "✕" : "";
+        boxes[id].classList.toggle("on", on);
+        cells[id].classList.toggle("has", !!state["n" + id]);
+      }
     }
 
     // streak: consecutive perfect days ending today (or yesterday if today isn't done yet)
@@ -449,15 +393,11 @@
     for (d = last; d >= 1 && dayCount(d) === HABITS; d--) streak++;
 
     var max = DAYS * HABITS;
-    document.getElementById("fill").style.width = (total / max * 100) + "%";
-    document.getElementById("boxes").textContent =
-      total + "/" + max + " boxes (" + Math.round(total / max * 100) + "%)";
-    document.getElementById("perfect").textContent =
-      "★ " + perfectDays + " perfect day" + (perfectDays === 1 ? "" : "s");
-    document.getElementById("streak").textContent =
-      "streak: " + streak + " day" + (streak === 1 ? "" : "s");
-    document.getElementById("todaystat").textContent =
-      (today >= 1 && today <= DAYS) ? "today: " + dayCount(today) + "/" + HABITS : "";
+    $("fill").style.width = (total / max * 100) + "%";
+    $("boxes").textContent = total + "/" + max + " boxes (" + Math.round(total / max * 100) + "%)";
+    $("bonusstat").textContent = "bonus: " + bonusTotal;
+    $("perfect").textContent = "★ " + perfectDays + " perfect day" + (perfectDays === 1 ? "" : "s");
+    $("streak").textContent = "streak: " + streak + " day" + (streak === 1 ? "" : "s");
 
     var html = "<td></td>";
     for (h = 0; h < HABITS; h++) {
@@ -465,75 +405,225 @@
       for (d = 1; d <= DAYS; d++) if (state[d + "-" + h]) n++;
       html += "<td>" + n + "/" + DAYS + "</td>";
     }
-    document.getElementById("totals").innerHTML = html;
+    $("totals").innerHTML = html + '<td class="bcol">+' + bonusTotal + "</td>";
+
+    renderPanel();
   }
 
-  function paint(b) {
-    var on = !!state[b.dataset.id];
-    b.textContent = on ? "✕" : "";
-    b.classList.toggle("on", on);
+  function panelRow(id, name, target, min, bonus) {
+    var locked = sel > today;
+    var row = el("div", "row" + (state[id] ? " on" : ""));
+    var chk = el("button", "chk");
+    chk.type = "button";
+    chk.dataset.id = id;
+    chk.disabled = locked;
+    chk.appendChild(el("span", "sq", state[id] ? "✕" : ""));
+    var txt = el("span");
+    txt.appendChild(el("span", "nm", name));
+    var goal = el("span", "goal", (target || "") + (target && min ? " · " : ""));
+    if (min) goal.appendChild(el("em", "", "min " + min));
+    txt.appendChild(goal);
+    chk.appendChild(txt);
+    row.appendChild(chk);
+
+    if (!locked) {
+      var nb = el("button", "side note" + (state["n" + id] ? " has" : ""), "note");
+      nb.type = "button";
+      nb.dataset.id = id;
+      row.appendChild(nb);
+    }
+    if (bonus) {
+      var rm = el("button", "side rm", "✕");
+      rm.type = "button";
+      rm.dataset.bonus = bonus;
+      rm.setAttribute("aria-label", "remove " + name);
+      row.appendChild(rm);
+    }
+    return row;
   }
+
+  function renderPanel() {
+    $("ptitle").textContent = (sel === today ? "today · " : "") + dayName(sel) +
+      " · " + dayCount(sel) + "/" + HABITS;
+    $("backtoday").hidden = sel === today || today < 1 || today > DAYS;
+    prows.textContent = "";
+    for (var h = 0; h < HABITS; h++) {
+      prows.appendChild(panelRow(sel + "-" + h, NAMES[h], TARGETS[h], MINS[h]));
+    }
+    var sub = el("div", "sub", "bonus ");
+    sub.appendChild(el("span", "", "(optional, doesn't touch the streak)"));
+    prows.appendChild(sub);
+    state.bonus.forEach(function (b) {
+      prows.appendChild(panelRow(sel + "-" + b.id, b.name, b.target, b.min, b.id));
+    });
+  }
+
+  function select(d) {
+    if (d < 1 || d > DAYS || d > today) return;
+    sel = d;
+    render();
+    $("panel").scrollIntoView({ block: "start" });
+  }
+
+  function toggle(id) {
+    if (state[id]) delete state[id]; else state[id] = 1;
+    save();
+    render();
+  }
+
+  /* ---------- popover: notes and purpose cards ---------- */
+
+  function place(anchor) {
+    pop.hidden = false;
+    var m = main.getBoundingClientRect(), r = anchor.getBoundingClientRect();
+    var w = pop.offsetWidth;
+    var left = r.left - m.left + r.width / 2 - w / 2;
+    pop.style.left = Math.max(0, Math.min(left, m.width - w)) + "px";
+    pop.style.top = (r.bottom - m.top + 6) + "px";
+  }
+
+  function closePop() {
+    pop.hidden = true;
+    cur = null;
+    render();
+  }
+
+  function openNote(id, anchor, focus) {
+    var p = split(id);
+    cur = { type: "note", key: "n" + id };
+    pop.className = "";
+    $("poptitle").textContent = dayName(p[0]) + " · " + habitName(p[1]) + " · note";
+    popText.placeholder = "";
+    popText.value = state[cur.key] || "";
+    place(anchor);
+    if (focus) popText.focus();
+  }
+
+  function openPurpose(h, anchor) {
+    cur = { type: "purpose", key: "p" + h, h: h };
+    pop.className = "card";
+    $("poptitle").textContent = NAMES[h] + " · why";
+    popText.placeholder = "";
+    popText.value = state[cur.key] || PURPOSE[h];
+    place(anchor);
+  }
+
+  popText.addEventListener("input", function () {
+    if (!cur) return;
+    var v = popText.value;
+    var keep = cur.type === "note" ? v.trim() : (v.trim() && v !== PURPOSE[cur.h]);
+    if (keep) state[cur.key] = v; else delete state[cur.key];
+    save();
+  });
+  $("popdone").addEventListener("click", closePop);
+
+  // a tap outside an open popover only closes it (it never checks a box by accident)
+  document.addEventListener("click", function (e) {
+    if (pop.hidden || pop.contains(e.target)) return;
+    e.stopPropagation();
+    e.preventDefault();
+    closePop();
+  }, true);
+
+  /* ---------- events ---------- */
+
+  prows.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    if (b.classList.contains("chk")) return toggle(b.dataset.id);
+    if (b.classList.contains("note")) return openNote(b.dataset.id, b.parentNode, true);
+    if (b.classList.contains("rm")) {
+      if (b.textContent !== "remove?") { b.textContent = "remove?"; return; }
+      var bid = b.dataset.bonus;
+      state.bonus = state.bonus.filter(function (x) { return x.id !== bid; });
+      Object.keys(state).forEach(function (k) {
+        if (k.slice(-bid.length - 1) === "-" + bid) delete state[k];
+      });
+      save();
+      render();
+    }
+  });
+
+  $("backtoday").addEventListener("click", function () { select(today); });
+
+  $("addopen").addEventListener("click", function () {
+    $("addopen").hidden = true;
+    $("addform").hidden = false;
+    $("addform").elements.name.focus();
+  });
+  $("addform").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = e.target.elements, name = f.name.value.trim();
+    if (!name) return;
+    state.bonus.push({
+      id: "b" + Date.now().toString(36),
+      name: name.toLowerCase(),
+      target: f.target.value.trim(),
+      min: f.min.value.trim()
+    });
+    save();
+    e.target.reset();
+    e.target.hidden = true;
+    $("addopen").hidden = false;
+    render();
+  });
+
+  document.querySelector("thead").addEventListener("click", function (e) {
+    var th = e.target.closest("th.habit");
+    if (th) openPurpose(+th.dataset.h, th);
+  });
+
+  grid.addEventListener("click", function (e) {
+    var th = e.target.closest("th.day");
+    if (th) return select(+th.dataset.day);
+    var b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    if (b.classList.contains("tab")) return openNote(b.dataset.id, b.parentNode, false);
+    if (b.classList.contains("bonus")) return select(+b.dataset.day);
+    toggle(b.dataset.id);
+  });
+
+  /* ---------- build the grid once ---------- */
 
   for (var d = 1; d <= DAYS; d++) {
-    var tr = document.createElement("tr");
-    if (d === today) tr.className = "today";
-    else if (d > today) tr.className = "future";
-
-    var th = document.createElement("th");
-    th.className = "day";
+    var tr = el("tr", d === today ? "today" : d > today ? "future" : "");
+    var th = el("th", "day");
+    th.dataset.day = d;
     tr.appendChild(th);
     rows[d] = { tr: tr, th: th };
 
     for (var h = 0; h < HABITS; h++) {
       var id = d + "-" + h;
-      var td = document.createElement("td");
-      var b = document.createElement("button");
-      b.className = "box";
+      var td = el("td");
+      var b = el("button", "box");
+      b.type = "button";
       b.dataset.id = id;
-      b.setAttribute("aria-label", "day " + d + ", " + NAMES[h]);
-      if (d > today) b.disabled = true;
-      paint(b);
+      b.setAttribute("aria-label", dayName(d) + ", " + NAMES[h]);
+      b.disabled = d > today;
       td.appendChild(b);
-
-      var tab = document.createElement("button");
-      tab.className = "tab";
+      var tab = el("button", "tab");
+      tab.type = "button";
       tab.dataset.id = id;
-      tab.setAttribute("aria-label", "note for day " + d + ", " + NAMES[h]);
+      tab.setAttribute("aria-label", "note for " + dayName(d) + ", " + NAMES[h]);
       td.appendChild(tab);
-
-      if (state["n" + id]) td.classList.add("has");
+      boxes[id] = b;
       cells[id] = td;
       tr.appendChild(td);
     }
+
+    var btd = el("td", "bcol");
+    var bb = el("button", "box bonus");
+    bb.type = "button";
+    bb.dataset.day = d;
+    bb.setAttribute("aria-label", "bonus habits for " + dayName(d));
+    bb.disabled = d > today;
+    btd.appendChild(bb);
+    bonusBtn[d] = bb;
+    tr.appendChild(btd);
     grid.appendChild(tr);
   }
 
-  grid.addEventListener("click", function (e) {
-    var b = e.target.closest("button");
-    if (!b || b.disabled) return;
-    var id = b.dataset.id;
-
-    if (b.classList.contains("tab")) { openNote(id, false); return; }
-    if (document.body.classList.contains("writing")) { openNote(id, true); return; }
-
-    hideChip();
-    if (state[id]) delete state[id]; else state[id] = 1;
-    paint(b);
-    save();
-    render();
-
-    // just checked it off: offer a note for a few seconds
-    if (state[id] && !state["n" + id]) {
-      chipId = id;
-      place(chip, cells[id]);
-      chipTimer = setTimeout(hideChip, 4000);
-    }
-  });
-
   render();
-
-  var row = grid.querySelector("tr.today");
-  if (row && today > 6) row.scrollIntoView({ block: "center" });
 })();
 </script>
 </body>

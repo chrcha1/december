@@ -16,11 +16,16 @@ Live at https://chrcha1.github.io/december/
 
 The minimum is what keeps the streak alive. The streak only counts days with all five boxes checked.
 
+## Bonus habits
+
+Optional extras, e.g. sprints (target 5 min, minimum 2 min). They never affect the streak, perfect days or the progress bar. Add or remove them from the checklist on the page.
+
 ## How to use it
 
-- Tap a box to check it off. Tap again to undo.
-- After checking a box, tap "add note" to write how it felt. Boxes with a note get a yellow corner; tap the corner to read it.
-- Tap a habit's icon to see its purpose card. The text is editable.
+- The checklist at the top is today. Tap a row to check it off, tap again to undo.
+- Tap "note" on a row to write a note. Boxes with a note get a yellow corner in the grid; tap the corner to read it.
+- Tap a day in the grid to open that day in the checklist. Tapping a box in the grid also checks it.
+- Tap a habit's icon in the grid header to see its purpose card. The text is editable.
 - Future days are locked. Past days can be backfilled.
 
 ## Where the data lives
