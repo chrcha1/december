@@ -9,10 +9,12 @@ Live at https://chrcha1.github.io/december/
 | habit    | target  | minimum |
 | -------- | ------- | ------- |
 | meditate | 20 min  | 13 min  |
-| speak    | 1+ min  | 1 min   |
+| explain  | 1+ min  | 1 min   |
 | read     | 30 min  | 5 min   |
-| aloud    | 2+ min  | 2 min   |
+| speak    | 2+ min  | 2 min   |
 | abs      | 3 x 10 hanging straight leg raises | 1 min |
+
+Explain is talking through something I learned that day; speak is reading words on a page out loud.
 
 The minimum is what keeps the streak alive. The streak only counts days with all five boxes checked.
 
