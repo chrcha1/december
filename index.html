@@ -270,6 +270,16 @@
   #vwords .vbtn { font-weight: bold; }
   #vcard { margin-top: 10px; border: 2px solid var(--text); background: #fff; padding: 12px 14px; }
   #vcard p { margin: 0 0 8px; }
+  .say {
+    display: inline-flex;
+    vertical-align: middle;
+    margin: -4px 6px -2px 0;
+    padding: 4px;
+    background: none;
+    border: 1.5px solid var(--ink);
+    cursor: pointer;
+  }
+  .say svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   #vcard ol { margin: 0 0 10px; padding-left: 22px; line-height: 1.5; }
   #vcard li { margin-bottom: 6px; }
   #vcard label { display: block; font-size: 14px; font-weight: bold; }
@@ -1288,6 +1298,24 @@
     });
   }
 
+  // speaker button: says the word aloud with the device's built-in voice
+  var canSpeak = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+  function sayBtn(word) {
+    var b = el("button", "say");
+    b.type = "button";
+    b.setAttribute("aria-label", "hear " + word);
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h3l5 4V5L6 9zM15 9a4 4 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11"/></svg>';
+    b.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var u = new SpeechSynthesisUtterance(word);
+      u.lang = "en-US";
+      u.rate = 0.85;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    });
+    return b;
+  }
+
   /* ---------- word cards ---------- */
   var open = null;
   function renderWords() {
@@ -1304,6 +1332,7 @@
     if (!open) return;
     var x = WORDS.filter(function (y) { return y.w === open; })[0];
     var p = el("p");
+    if (canSpeak) p.appendChild(sayBtn(x.w));
     p.appendChild(el("b", "", x.w + ": "));
     p.appendChild(document.createTextNode(x.d));
     card.appendChild(p);
@@ -1368,6 +1397,7 @@
     fill($("bsent"), q.s, false);
     var def = $("bdef");
     def.textContent = "";
+    if (canSpeak) def.appendChild(sayBtn(q.w));
     def.appendChild(el("b", "", q.w + ": "));
     def.appendChild(document.createTextNode(q.d));
     def.hidden = false;
