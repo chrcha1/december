@@ -66,18 +66,18 @@
     top: 0;
     z-index: 3;
     background: var(--paper);
-    font-size: 12px;
+    font-size: clamp(9.5px, 2.6vw, 12px);
     font-weight: bold;
     line-height: 1.3;
-    padding: 6px 1px;
+    padding: 6px 0;
     vertical-align: bottom;
     box-shadow: 0 2px 0 var(--ink);
     cursor: pointer;
   }
-  thead th.day { cursor: default; }
+  thead th.day, thead th.extra { cursor: default; }
   thead th svg.ic { margin: 0 auto 3px; }
-  thead th small { display: block; font-size: 11px; font-weight: normal; }
-  th.day { width: 66px; font-size: 13px; white-space: nowrap; }
+  thead th small { display: block; font-size: clamp(9px, 2.5vw, 11px); font-weight: normal; }
+  th.day { width: 58px; font-size: 12px; white-space: nowrap; }
   tr.future th.day { color: var(--faint); font-weight: normal; }
   tr.today th.day { background: var(--today); }
   tr.today td, tr.today th.day { border-top: 3px solid var(--text); border-bottom: 3px solid var(--text); }
@@ -101,6 +101,8 @@
     touch-action: manipulation;
   }
   td button.box.on { background: var(--ink); }
+  td button.box.extra.on { background: var(--line); }
+  th.extra, td.extra { border-left: 3px double var(--line); }
   td button.box:disabled { cursor: default; }
   td button.bonus { color: var(--ink); font-size: 14px; }
   tr.future td button.bonus { color: var(--faint); }
@@ -361,6 +363,10 @@
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18M9 3l2 7M15 3l-2 7M12 10v7h8"/><circle cx="12" cy="7.5" r="2"/></svg>
           abs<small>3 x 10</small>
         </th>
+        <th class="extra">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-3 4-6 7-6 11a6 6 0 0 0 12 0c0-4-3-7-6-11z"/></svg>
+          scar<small>cream</small>
+        </th>
         <th class="bcol" id="bonushead">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           bonus<small>&#9662;</small>
@@ -616,6 +622,8 @@
     star: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/>'
   };
   var DOW = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+  // extra columns: one-tap boxes in the grid that never affect the streak, perfect days or the progress bar
+  var EXTRA = [{ k: "s", name: "scar cream" }];
 
   var state = {}, shadow = {};
   function load() {
@@ -706,6 +714,12 @@
         boxes[id].classList.toggle("on", on);
         cells[id].classList.toggle("has", !!state["n" + id]);
       }
+      EXTRA.forEach(function (x) {
+        var xid = d + "-" + x.k, xon = !!state[xid];
+        boxes[xid].textContent = xon ? "\u2715" : "";
+        boxes[xid].classList.toggle("on", xon);
+        cells[xid].classList.toggle("has", !!state["n" + xid]);
+      });
     }
 
     // streak: consecutive perfect days ending today (or yesterday if today isn't done yet)
@@ -728,6 +742,11 @@
       for (d = 1; d <= DAYS; d++) if (state[d + "-" + h]) n++;
       html += "<td>" + n + "/" + DAYS + "</td>";
     }
+    EXTRA.forEach(function (x) {
+      var n = 0;
+      for (d = 1; d <= DAYS; d++) if (state[d + "-" + x.k]) n++;
+      html += '<td class="extra">' + n + "/" + DAYS + "</td>";
+    });
     $("totals").innerHTML = html + '<td class="bcol">+' + bonusTotal + "</td>";
 
     renderCal();
@@ -777,10 +796,12 @@
 
   function openNote(id, focus) {
     closeAll();
-    var i = id.indexOf("-"), d = +id.slice(0, i), h = +id.slice(i + 1);
+    var i = id.indexOf("-"), d = +id.slice(0, i), k = id.slice(i + 1);
+    var ex = EXTRA.filter(function (x) { return x.k === k; })[0];
+    var name = ex ? ex.name : NAMES[+k];
     cur = { type: "note", key: "n" + id };
     pop.className = "";
-    $("poptitle").textContent = dayName(d) + " · " + NAMES[h] + " · note";
+    $("poptitle").textContent = dayName(d) + " · " + name + " · note";
     $("popmeta").hidden = true;
     popText.value = state[cur.key] || "";
     place(pop, cells[id]);
@@ -994,6 +1015,25 @@
       cells[id] = td;
       tr.appendChild(td);
     }
+
+    EXTRA.forEach(function (x) {
+      var xid = d + "-" + x.k;
+      var xtd = el("td", "extra");
+      var xb = el("button", "box extra");
+      xb.type = "button";
+      xb.dataset.id = xid;
+      xb.setAttribute("aria-label", dayName(d) + ", " + x.name);
+      xb.disabled = d > today;
+      xtd.appendChild(xb);
+      var xtab = el("button", "tab");
+      xtab.type = "button";
+      xtab.dataset.id = xid;
+      xtab.setAttribute("aria-label", "note for " + dayName(d) + ", " + x.name);
+      xtd.appendChild(xtab);
+      boxes[xid] = xb;
+      cells[xid] = xtd;
+      tr.appendChild(xtd);
+    });
 
     var btd = el("td", "bcol");
     var bb = el("button", "box bonus");

@@ -18,6 +18,10 @@ Explain is talking through something I learned that day; speak is reading words 
 
 The minimum is what keeps the streak alive. The streak only counts days with all five boxes checked.
 
+## Scar cream
+
+Its own column in the grid, one tap per day. It does not affect the streak, perfect days or the progress bar.
+
 ## Bonus habits
 
 Optional extras (sprints, presentation, splits, posture, daylight, recall, new word, reach out, cook). They never affect the streak, perfect days or the progress bar.
